@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abby Trading AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4fa;--sf:#fff;--sf2:#ebe9f5;--tx:#1b1830;--mut:#7a7694;--up:#0e9f7a;--dn:#d8355a;--ac:#5b4bdb;--am:#d99a1c;--ln:#dcd9ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121f;--sf:#1d1a2b;--sf2:#27233a;--tx:#edeaf7;--mut:#8f8aab;--up:#3ddbb0;--dn:#ff6b8a;--ac:#9b8cff;--am:#f0b94a;--ln:#2e2a44}}
+:root[data-theme="dark"]{--bg:#14121f;--sf:#1d1a2b;--sf2:#27233a;--tx:#edeaf7;--mut:#8f8aab;--up:#3ddbb0;--dn:#ff6b8a;--ac:#9b8cff;--am:#f0b94a;--ln:#2e2a44}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:Sora,-apple-system,system-ui,sans-serif;font-size:14px;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+#app{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow-y:auto;padding:12px 16px 24px}
+.num{font-variant-numeric:tabular-nums}.up{color:var(--up)}.dn{color:var(--dn)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--ac);display:grid;place-items:center;color:var(--bg)}
+.badge{font-size:11px;color:var(--mut);border:1px solid var(--ln);border-radius:20px;padding:4px 9px}.badge.live{color:var(--up);border-color:var(--up)}
+.seg,.tfs{display:flex;background:var(--sf2);border-radius:12px;padding:3px;gap:2px}
+.seg button,.tfs button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:8px 0;border-radius:9px;cursor:pointer}
+.seg button.on,.tfs button.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-weight:600;border-radius:12px;padding:8px 12px;cursor:pointer}.chip.on{border-color:var(--ac);background:var(--sf)}
+.quote{margin:12px 0 8px}.quote small{color:var(--mut);font-size:12px}.px{font-size:32px;font-weight:700;letter-spacing:-1px}
+.card{background:var(--sf);border-radius:18px;padding:12px;margin-bottom:12px}
+canvas{width:100%;height:250px;display:block;margin-bottom:8px}
+.st{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--ln)}.st:first-of-type{border-top:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ln);margin-top:5px}.dot.ok{background:var(--up)}.dot.no{background:var(--dn)}.dot.wt{background:var(--am)}
+.st b{display:block;font-size:13px}.st span{color:var(--mut);font-size:12px;line-height:1.45}
+.act{font-size:18px;font-weight:700;padding:6px 14px;border-radius:12px}.act.L{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}.act.S{background:color-mix(in srgb,var(--dn) 18%,transparent);color:var(--dn)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.lv div{background:var(--sf2);border-radius:12px;padding:9px 10px;font-size:13px}.lv small{display:block;color:var(--mut);font-size:11px;margin-bottom:3px}
+h2{font-size:20px;margin:4px 0 10px}h3{font-size:14px;margin-bottom:8px}
+.note{font-size:11px;color:var(--mut);line-height:1.5;margin-top:10px}
+.lg{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--ln);font-size:12px}.lg:first-of-type{border-top:0}
+label.f{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;color:var(--mut)}
+label.f input{width:78px;font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:6px 8px;text-align:right}
+.run{width:100%;border:0;background:var(--ac);color:var(--bg);font:inherit;font-weight:700;padding:13px;border-radius:14px;cursor:pointer;margin-bottom:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid2 div{background:var(--sf2);border-radius:12px;padding:10px;font-size:15px;font-weight:700}.grid2 small{display:block;color:var(--mut);font-size:11px;font-weight:400;margin-bottom:3px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);width:min(400px,calc(100% - 24px));background:var(--ac);color:var(--bg);border-radius:14px;padding:12px 14px;font-weight:600;z-index:20;display:none}
+nav{display:flex;border-top:1px solid var(--ln);background:var(--bg);padding:6px 16px 8px}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:11px;font-weight:600;padding:8px;cursor:pointer}nav button.on{color:var(--ac)}
+</style></head><body>
+<div id="toast"></div>
+<div id="app"><main id="main"></main><nav><button data-t="s" class="on">Scanner</button><button data-t="b">Backtest</button><button data-t="r">Risk settings</button></nav></div>
+<script>
+const URL_='wss://ws.derivws.com/websockets/v3?app_id=1089';
+const CATS={gold:'Gold',forex:'Forex',vol:'Volatility'};
+// [deriv symbol, label, base price, M1 volatility, decimals]
+const SY={gold:[['frxXAUUSD','Gold · XAUUSD',2650,.0004,2]],
+forex:[['frxEURUSD','EUR/USD',1.085,.00008,5],['frxGBPUSD','GBP/USD',1.27,.00009,5],['frxUSDJPY','USD/JPY',150.2,.00008,3],['frxAUDUSD','AUD/USD',.66,.00008,5]],
+vol:[['R_10','Volatility 10',6200,.00014,3],['R_25','Volatility 25',2900,.00034,3],['R_50','Volatility 50',270,.00069,3],['R_75','Volatility 75',1250,.00103,3],['R_100','Volatility 100',600,.00138,3]]};
+const R={gold:{buf:.25,rr:2,fvg:.3,sp:.35,mx:15},forex:{buf:.25,rr:2,fvg:.3,sp:.8,mx:25},vol:{buf:.5,rr:1.5,fvg:.4,sp:.05,mx:10}};
+const F=[['buf','Stop buffer (× M5 ATR)',.05],['rr','Reward : risk',.1],['fvg','Min FVG size (× M5 ATR)',.05],['sp','Spread (× M1 ATR)',.05],['mx','Max spread (% of risk)',1]];
+const S={cat:'gold',s:SY.gold[0],tf:'M5',tab:'s',d:null,src:'',live:0,active:null,seen:new Set(),log:[],res:null};
+let ws=null,timer=null,k=0,ph=0;
+const $=id=>document.getElementById(id),fmt=p=>p.toFixed(S.s[4]);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function agg(a,n){const o=[];for(const x of a){const b=Math.floor(x.t/n),l=o[o.length-1];if(l&&l.b===b){l.h=Math.max(l.h,x.h);l.l=Math.min(l.l,x.l);l.c=x.c;l.e=x.t}else o.push({b,t:b*n,o:x.o,h:x.h,l:x.l,c:x.c,e:x.t})}return o}
+function closed(a,n){const o=agg(a,n),l=o[o.length-1];if(l&&l.e%n!==n-1)o.pop();return o}
+function ema(a,n){const m=2/(n+1);let e=a[0].c;return a.map(x=>e=x.c*m+e*(1-m))}
+function atr(a,n=14){const b=a.slice(-n-1);let s=0;for(let i=1;i<b.length;i++)s+=Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c));return s/(b.length-1)}
+// ---- scanner: M15 direction, M5 FVG, M1 entry
+function scan(D0){
+  const D=(D0||S.d||[]).slice(-1201);if(D.length<800)return null;
+  const C=D.slice(0,-1),m5=closed(C,5),m15=closed(C,15),r=R[S.cat],px=D[D.length-1].c;
+  const e20=ema(m15,20),e50=ema(m15,50),q=m15.length-1,a15=atr(m15),a5=atr(m5),a1=atr(C);
+  const gap=e20[q]-e50[q],cl=m15[q].c,dir=Math.abs(gap)<.15*a15?0:gap>0&&cl>e50[q]?1:gap<0&&cl<e50[q]?-1:0;
+  const res={dir,z:null,s3:'wt',m3:'Waiting for a trend and an FVG zone first.',setup:null,a5};
+  if(!dir)return res;
+  for(let i=m5.length-1;i>=Math.max(2,m5.length-40);i--){
+    const A=m5[i-2],B=m5[i];let lo,hi;
+    if(dir>0&&A.h<B.l){lo=A.h;hi=B.l}else if(dir<0&&A.l>B.h){lo=B.h;hi=A.l}else continue;
+    if(hi-lo<r.fvg*a5)continue;
+    let mit=false;for(let j=i+1;j<m5.length;j++)if(dir>0?m5[j].c<lo:m5[j].c>hi){mit=true;break}
+    if(!mit){res.z={lo,hi,size:(hi-lo)/a5};break}
+  }
+  const z=res.z;if(!z)return res;
+  const e=C[C.length-1],p=C[C.length-2],sp=r.sp*a1;
+  const touched=C.slice(-12).some(x=>dir>0?x.l<=z.hi:x.h>=z.lo);
+  const conf=dir>0?e.c>p.h&&e.c>e.o&&e.c>=z.lo:e.c<p.l&&e.c<e.o&&e.c<=z.hi;
+  const near=dir>0?px<=z.hi+.6*a5:px>=z.lo-.6*a5;
+  if(!touched){res.m3='Waiting for price to pull back into the zone.';return res}
+  if(!conf){res.m3='Price tapped the zone. Waiting for an M1 candle to break back '+(dir>0?'above':'below')+' the previous one.';return res}
+  if(!near){res.s3='no';res.m3='Price has already moved too far from the zone. Skipping this one.';return res}
+  const entry=px+dir*sp/2,sl=dir>0?z.lo-r.buf*a5:z.hi+r.buf*a5,risk=Math.abs(entry-sl);
+  if(sp>r.mx/100*risk){res.s3='no';res.m3='Spread is '+(sp/risk*100).toFixed(0)+'% of the risk distance, above your '+r.mx+'% limit.';return res}
+  res.s3='ok';res.m3='M1 candle confirmed the entry.';
+  res.setup={dir,entry,sl,tp:entry+dir*r.rr*risk,risk,t:e.t,key:S.s[0]+dir+z.lo+z.hi,sym:S.s[1],rr:r.rr};
+  return res;
+}
+function tick(){
+  const res=S.res=scan(),D=S.d;
+  if(res&&D){const px=D[D.length-1].c,a=S.active;
+    if(a&&(D[D.length-1].t-a.t>20||(a.dir>0?px<=a.sl||px>=a.tp:px>=a.sl||px<=a.tp)))S.active=null;
+    if(res.setup&&!S.seen.has(res.setup.key)){S.seen.add(res.setup.key);S.active=res.setup;fire(res.setup)}}
+  if(S.tab==='s')paint();
+}
+function fire(s){
+  S.log.unshift({...s,at:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  const t=$('toast');t.textContent=(s.dir>0?'BUY':'SELL')+' setup confirmed on '+s.sym+' · entry '+fmt(s.entry);t.style.display='block';setTimeout(()=>t.style.display='none',7000);
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.25)}catch(e){}
+}
+// ---- data feed: Deriv public WebSocket, falls back to a demo feed
+function stop(){clearInterval(timer);if(ws){const w=ws;ws=null;try{w.close()}catch(e){}}}
+function setSrc(t,l){S.src=t;S.live=l;const b=$('badge');if(b){b.textContent=t;b.className='badge'+(l?' live':'')}}
+function start(){
+  stop();S.active=null;S.res=null;S.seen=new Set();S.d=null;setSrc('Connecting…',0);
+  let w,done=false;
+  const fb=()=>{if(done)return;done=true;clearTimeout(to);if(w===ws)stop();sim()};
+  try{w=ws=new WebSocket(URL_)}catch(e){return sim()}
+  const to=setTimeout(fb,4000);
+  w.onerror=fb;
+  w.onopen=()=>w.send(JSON.stringify({ticks_history:S.s[0],adjust_start_time:1,count:3000,end:'latest',granularity:60,style:'candles',subscribe:1}));
+  w.onmessage=e=>{if(w!==ws)return;const m=JSON.parse(e.data);
+    if(m.error){fb();return}
+    if(m.candles){done=true;clearTimeout(to);S.d=m.candles.map(c=>({t:c.epoch/60|0,o:+c.open,h:+c.high,l:+c.low,c:+c.close}));setSrc('Live · Deriv',1);tick()}
+    if(m.ohlc&&S.d){const o=m.ohlc,t=o.open_time/60|0,x={t,o:+o.open,h:+o.high,l:+o.low,c:+o.close},d=S.d;d[d.length-1].t===t?d[d.length-1]=x:d.push(x);tick()}};
+}
+function sim(){
+  const [id,,base,v]=S.s;let seed=0;for(const c of id)seed=seed*31+c.charCodeAt(0);
+  const r=rng(seed);ph=r()*6;let p=100;const t0=Math.floor(Date.now()/60000)-1500,d=[];
+  for(let i=0;i<1500;i++){const o=p,imp=r()<.06?4:1,c=o*(1+Math.sin(i/45+ph)*v*.25+(r()-.5)*v*3.4*imp);d.push({t:t0+i,o,c,h:Math.max(o,c)*(1+r()*v*.5),l:Math.min(o,c)*(1-r()*v*.5)});p=c}
+  const f=base/p;d.forEach(x=>{x.o*=f;x.c*=f;x.h*=f;x.l*=f});
+  S.d=d;k=0;setSrc('Demo feed · accelerated',0);let sub=0;
+  timer=setInterval(()=>{const x=d[d.length-1];x.c*=1+Math.sin((d.length)/45+ph)*v*.08+(Math.random()-.5)*v*1.8;x.h=Math.max(x.h,x.c);x.l=Math.min(x.l,x.c);
+    if(++sub>=3){sub=0;if(Math.random()<.08)x.c*=1+(Math.random()-.5)*v*6;x.h=Math.max(x.h,x.c);x.l=Math.min(x.l,x.c);d.push({t:x.t+1,o:x.c,h:x.c,l:x.c,c:x.c})}tick()},700);
+}
+// ---- views
+function view(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));S.tab==='s'?viewS():S.tab==='b'?viewB():viewR()}
+function viewS(){
+  $('main').innerHTML=`<div class="top"><div class="brand"><div class="logo">A</div>Abby</div><span class="badge" id="badge"></span></div>
+  <div class="seg" id="mk">${Object.keys(CATS).map(c=>`<button data-c="${c}" class="${c===S.cat?'on':''}">${CATS[c]}</button>`).join('')}</div>
+  <div class="chips" id="chips">${SY[S.cat].map(s=>`<button class="chip ${s[0]===S.s[0]?'on':''}" data-s="${s[0]}">${s[1]}</button>`).join('')}</div>
+  <div class="quote"><small id="nm"></small><div class="px num" id="px"></div></div>
+  <div class="card"><canvas id="cv"></canvas><div class="tfs" id="tf">${['M1','M5','M15'].map(t=>`<button data-f="${t}" class="${t===S.tf?'on':''}">${t}</button>`).join('')}</div></div>
+  <div class="card" id="pipe"></div><div class="card" id="setup" style="display:none"></div>
+  <div class="card"><h3>Alerts</h3><div id="log"></div></div>
+  <p class="note">Abby gives signals only. She never places trades or touches your account. Not financial advice.</p>`;
+  $('mk').onclick=e=>{const c=e.target.dataset.c;if(c){S.cat=c;S.s=SY[c][0];viewS();start()}};
+  $('chips').onclick=e=>{const s=e.target.dataset.s;if(s){S.s=SY[S.cat].find(x=>x[0]===s);viewS();start()}};
+  $('tf').onclick=e=>{const f=e.target.dataset.f;if(f){S.tf=f;document.querySelectorAll('#tf button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));draw()}};
+  setSrc(S.src||'Connecting…',S.live);paint();
+}
+function paint(){
+  const D=S.d;if(!D||!$('px'))return;
+  const px=D[D.length-1].c,h=D[Math.max(0,D.length-61)].c,ch=(px/h-1)*100;
+  $('nm').textContent=S.s[1]+' · 1h change '+(ch>=0?'+':'')+ch.toFixed(2)+'%';$('px').textContent=fmt(px);
+  const r=S.res,dn={1:'Bullish',[-1]:'Bearish',0:'Sideways'};
+  const dot=(c,t,m)=>`<div class="st"><div class="dot ${c}"></div><div><b>${t}</b><span>${m}</span></div></div>`;
+  if(!r)$('pipe').innerHTML='<span class="note">Loading candles…</span>';
+  else{const z=r.z;$('pipe').innerHTML=
+    dot(r.dir?'ok':'wt','M15 · Direction: '+dn[r.dir],r.dir?'20 EMA and 50 EMA agree on the trend.':'No clear trend. Abby is standing aside.')+
+    dot(z?'ok':'wt','M5 · '+(z?(r.dir>0?'Bullish':'Bearish')+' FVG '+fmt(z.lo)+' – '+fmt(z.hi):'FVG zone'),z?'Gap is '+z.size.toFixed(1)+'× the M5 ATR and has not been filled.':'No unfilled gap that matches the trend yet.')+
+    dot(r.s3,'M1 · Entry',r.m3)}
+  const a=S.active,sc=$('setup');
+  if(a){sc.style.display='block';sc.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><b>Confirmed setup</b><div class="note" style="margin:2px 0 0">${a.sym} · risk ${fmt(a.risk)} per unit</div></div><span class="act ${a.dir>0?'L':'S'}">${a.dir>0?'BUY':'SELL'}</span></div>
+  <div class="lv num"><div><small>Entry</small>${fmt(a.entry)}</div><div><small>Stop-loss</small><span class="dn">${fmt(a.sl)}</span></div><div><small>Take-profit</small><span class="up">${fmt(a.tp)}</span></div></div>
+  <p class="note">Reward : risk ${a.rr}. Valid for about 20 minutes, or until price hits the stop or target.</p>`}else sc.style.display='none';
+  $('log').innerHTML=S.log.length?S.log.slice(0,6).map(l=>`<div class="lg num"><span>${l.at} · ${l.sym}</span><b class="${l.dir>0?'up':'dn'}">${l.dir>0?'BUY':'SELL'} @ ${l.entry.toFixed(l.entry>1000?2:l.entry>100?3:5)}</b></div>`).join(''):'<span class="note">Nothing yet. Abby will alert you only when all three steps confirm.</span>';
+  draw();
+}
+function draw(){
+  const D=S.d,cv=$('cv');if(!D||!cv)return;
+  const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const st=getComputedStyle(document.documentElement),col=n=>st.getPropertyValue(n).trim(),up=col('--up'),dn=col('--dn'),ln=col('--ln'),mut=col('--mut');
+  const d=S.tf==='M1'?D.slice(-70):agg(D,S.tf==='M5'?5:15).slice(-60),n=d.length,pw=w-58,cw=pw/n,z=S.res&&S.res.z,a=S.active;
+  let hi=-1e18,lo=1e18;d.forEach(x=>{hi=Math.max(hi,x.h);lo=Math.min(lo,x.l)});
+  if(z){hi=Math.max(hi,z.hi);lo=Math.min(lo,z.lo)}if(a){hi=Math.max(hi,a.tp,a.sl);lo=Math.min(lo,a.tp,a.sl)}
+  const pd=(hi-lo)*.05;hi+=pd;lo-=pd;const Y=v=>6+(hi-v)/(hi-lo)*(h-12);
+  c.font='10px Sora,sans-serif';c.lineWidth=1;
+  for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4,y=Y(v);c.strokeStyle=ln;c.beginPath();c.moveTo(0,y);c.lineTo(pw,y);c.stroke();c.fillStyle=mut;c.fillText(fmt(v),pw+4,y+3)}
+  if(z){c.fillStyle=(S.res.dir>0?up:dn)+'33';c.fillRect(0,Y(z.hi),pw,Y(z.lo)-Y(z.hi));c.fillStyle=mut;c.fillText('FVG',4,Y(z.hi)+11)}
+  d.forEach((x,i)=>{const cx=i*cw+cw/2,u=x.c>=x.o;c.strokeStyle=c.fillStyle=u?up:dn;c.beginPath();c.moveTo(cx,Y(x.h));c.lineTo(cx,Y(x.l));c.stroke();const t=Y(Math.max(x.o,x.c)),b=Y(Math.min(x.o,x.c));c.fillRect(cx-cw*.32,t,cw*.64,Math.max(1,b-t))});
+  const L=(v,cc,t)=>{c.strokeStyle=cc;c.setLineDash([5,3]);c.beginPath();c.moveTo(0,Y(v));c.lineTo(pw,Y(v));c.stroke();c.setLineDash([]);c.fillStyle=cc;c.fillText(t,4,Y(v)-3)};
+  if(a){L(a.entry,mut,'Entry');L(a.sl,dn,'Stop');L(a.tp,up,'Target')}
+  const lp=D[D.length-1].c;c.fillStyle=col('--ac');c.fillRect(pw+1,Y(lp)-8,57,16);c.fillStyle=col('--bg');c.fillText(fmt(lp),pw+4,Y(lp)+3);
+}
+function viewR(){
+  $('main').innerHTML='<h2>Risk settings</h2><p class="note" style="margin:-4px 0 12px">Each market has its own limits. Synthetic indices swing far more than Gold and carry almost no spread, so they need different numbers.</p>'+
+  Object.keys(CATS).map(c=>`<div class="card"><h3>${CATS[c]}</h3>${F.map(f=>`<label class="f">${f[1]}<input type="number" step="${f[2]}" min="0" value="${R[c][f[0]]}" data-c="${c}" data-k="${f[0]}"></label>`).join('')}</div>`).join('')+
+  '<p class="note">How Abby decides: M15 sets the direction (20 and 50 EMA). M5 finds an unfilled fair value gap in that direction. M1 confirms when price taps the zone and a candle breaks back out. The stop goes just past the far edge of the gap and the target is set by your reward : risk.</p>';
+  $('main').oninput=e=>{const i=e.target;if(i.dataset.k)R[i.dataset.c][i.dataset.k]=+i.value||0};
+}
+// ---- backtest: replays the same scanner over loaded candles, no lookahead
+function backtest(D){
+  D=D||S.d;const tr=[],seen=new Set();let i=800;
+  while(i<D.length-2){
+    const res=scan(D.slice(Math.max(0,i-1200),i+1)),s=res&&res.setup;
+    if(s&&!seen.has(s.key)){seen.add(s.key);
+      let j=i+1,ex=null,why='Time';const end=Math.min(D.length-1,i+60);
+      for(;j<=end;j++){const x=D[j],sl=s.dir>0?x.l<=s.sl:x.h>=s.sl,tp=s.dir>0?x.h>=s.tp:x.l<=s.tp;if(sl){ex=s.sl;why='Stop';break}if(tp){ex=s.tp;why='Target';break}}
+      if(ex==null){ex=D[end].c;j=end}
+      tr.push({dir:s.dir,t:D[i].t,r:(ex-s.entry)*s.dir/s.risk,why});i=j+1}
+    else i++}
+  return tr}
+function stats(tr){
+  let eq=0,pk=0,dd=0,gw=0,gl=0,w=0;const curve=[0];
+  tr.forEach(x=>{eq+=x.r;curve.push(eq);pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq);if(x.r>0){gw+=x.r;w++}else gl-=x.r});
+  return{n:tr.length,wr:w/tr.length*100,tot:eq,avg:eq/tr.length,pf:gl?gw/gl:null,dd,curve}}
+const rf=x=>(x>=0?'+':'')+x.toFixed(2)+'R';
+// real history: pages M1 candles from Deriv's public feed, oldest first
+function fetchHist(id,total,cb){
+  let all=[],w,done=false,end='latest';
+  const fin=(d,e)=>{if(done)return;done=true;clearTimeout(to);try{w.close()}catch(x){}cb(d,e)};
+  const to=setTimeout(()=>fin(null,'Connection timed out. This page probably blocks outside connections. Open the downloaded file or host it yourself to use real feeds.'),20000);
+  try{w=new WebSocket(URL_)}catch(e){return fin(null,'The browser blocked the connection.')}
+  const ask=()=>w.send(JSON.stringify({ticks_history:id,end,count:Math.min(5000,total-all.length),granularity:60,style:'candles'}));
+  w.onopen=ask;w.onerror=()=>fin(null,'Could not connect to Deriv. This page probably blocks outside connections. Open the downloaded file or host it yourself to use real feeds.');
+  w.onmessage=e=>{const m=JSON.parse(e.data);if(m.error)return fin(null,m.error.message);
+    if(!m.candles||m.candles.length<2)return fin(all.length?all:null,'Deriv returned no candles for this symbol.');
+    all=m.candles.map(c=>({t:c.epoch/60|0,o:+c.open,h:+c.high,l:+c.low,c:+c.close})).concat(all);
+    if(all.length>=total)return fin(all);end=m.candles[0].epoch-60;ask()}}
+function viewB(){
+  $('main').innerHTML=`<h2>Backtest</h2><p class="note" style="margin:-4px 0 12px">Replays the same scanner over the candles Abby has loaded for ${S.s[1]}, using the ${CATS[S.cat]} risk settings.</p><label class="f" style="margin-bottom:8px">History to test<select id="days" style="font:inherit;color:var(--tx);background:var(--sf2);border:1px solid var(--ln);border-radius:9px;padding:6px 8px"><option value="2">2 days</option><option value="5" selected>5 days</option><option value="10">10 days</option></select></label><button class="run" id="real">Run on real Deriv history</button><button class="run" id="run" style="background:var(--sf2);color:var(--tx)">Run on current feed</button><div id="bt"></div>`;
+  $('real').onclick=()=>{const days=+$('days').value;$('bt').innerHTML='<p class="note">Downloading Deriv history…</p>';fetchHist(S.s[0],days*1440,(d,err)=>{if(!d){$('bt').innerHTML=`<div class="card"><b>Couldn’t load real history</b><p class="note">${err}</p></div>`;return}$('bt').innerHTML='<p class="note">Running on '+d.length+' real candles…</p>';setTimeout(()=>{S.bt={tr:backtest(d),sym:S.s[1],src:'Live · Deriv history',n:d.length};showBT()},30)})};
+  $('run').onclick=()=>{$('bt').innerHTML='<p class="note">Running…</p>';setTimeout(()=>{if(!S.d){$('bt').innerHTML='<p class="note">Candles are still loading. Try again in a moment.</p>';return}S.bt={tr:backtest(),sym:S.s[1],src:S.src,n:S.d.length};showBT()},30)};
+  if(S.bt)showBT()}
+function showBT(){
+  const b=S.bt;if(!$('bt'))return;
+  if(!b.tr.length){$('bt').innerHTML=`<div class="card"><b>No trades found</b><p class="note">${b.sym} · ${b.src}: the three steps never lined up in ${b.n} candles. Try a smaller minimum FVG size in Risk settings.</p></div>`;return}
+  const t=stats(b.tr),demo=b.src.startsWith('Demo');
+  $('bt').innerHTML=`<div class="card"><div class="note" style="margin:0 0 8px">${b.sym} · ${b.src} · ${b.n} M1 candles</div><div class="grid2 num"><div><small>Trades</small>${t.n}</div><div><small>Win rate</small>${t.wr.toFixed(0)}%</div><div><small>Total result</small><span class="${t.tot>=0?'up':'dn'}">${rf(t.tot)}</span></div><div><small>Average per trade</small>${rf(t.avg)}</div><div><small>Profit factor</small>${t.pf==null?'No losses':t.pf.toFixed(2)}</div><div><small>Max drawdown</small><span class="dn">-${t.dd.toFixed(2)}R</span></div></div></div>
+  <div class="card"><h3>Equity curve (in R)</h3><canvas id="eq" style="height:150px"></canvas></div>
+  <div class="card"><h3>Latest trades</h3>${b.tr.slice(-8).reverse().map(x=>`<div class="lg num"><span>${new Date(x.t*60000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${x.dir>0?'Buy':'Sell'} · ${x.why}</span><b class="${x.r>0?'up':'dn'}">${rf(x.r)}</b></div>`).join('')}</div>
+  <p class="note">${demo?'This is the random demo feed, so these numbers say nothing about the strategy. Run it on the live Deriv feed for a real test. ':''}1R is the distance from entry to stop. Trades are one at a time, entry includes half the spread, a candle that hits both stop and target counts as a stop, and trades close after 60 minutes. Slippage and exit spread are not included. Past results do not predict future ones.</p>`;
+  drawEq(t.curve)}
+function drawEq(a){
+  const cv=$('eq');if(!cv)return;const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const st=getComputedStyle(document.documentElement),col=n=>st.getPropertyValue(n).trim();
+  const hi=Math.max(0,...a),lo=Math.min(0,...a),rg=(hi-lo)||1,X=i=>i/(a.length-1||1)*(w-8)+4,Y=v=>6+(hi-v)/rg*(h-12);
+  c.strokeStyle=col('--ln');c.beginPath();c.moveTo(0,Y(0));c.lineTo(w,Y(0));c.stroke();
+  c.strokeStyle=a[a.length-1]>=0?col('--up'):col('--dn');c.lineWidth=2;c.beginPath();a.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.stroke()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;$('main').oninput=null;view()}};
+window.addEventListener('resize',()=>S.tab==='s'&&draw());
+view();start();
+</script></body></html>
